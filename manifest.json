@@ -1,0 +1,153 @@
+{
+  "group": "wks_refinery_group_01",
+  "database": "CROSSLAB_REFINERY_G01",
+  "warehouse": "CROSSLAB_REFINERY_G01_WH",
+  "warehouse_mode": "dedicated",
+  "deployment": "not executed",
+  "business_question": "Which line missed its good-unit target most in the week of November 23, 2026: low output or rejects?",
+  "expected": {
+    "line": "P02-L03",
+    "planned": 14103,
+    "good": 10259,
+    "shortfall": 3844,
+    "output_gap": 3259,
+    "rejected": 585
+  },
+  "workspace_id": "c7fb5dc9-df36-45e4-b955-809aeff196c1",
+  "lakehouse_id": "0540ba4b-da1a-437e-993d-9e9ec93ecd23",
+  "fabric_agent_id": "75e5f390-a6ff-4dd7-8c08-c7f0bc5cb477",
+  "fabric_mcp": "https://api.fabric.microsoft.com/v1/mcp/workspaces/c7fb5dc9-df36-45e4-b955-809aeff196c1/dataagents/75e5f390-a6ff-4dd7-8c08-c7f0bc5cb477/agent",
+  "fabric_scope": "https://api.fabric.microsoft.com/.default",
+  "fabric_table": "operations.DemoShiftPerformance",
+  "snowflake_tool": "crosslab-refinery-native",
+  "snowflake_mcp_path": "/api/v2/databases/CROSSLAB_REFINERY_G01/schemas/KIT/mcp-servers/NATIVE_MCP",
+  "tables": {
+    "DemoShiftPerformance": {
+      "rows": 1512,
+      "keys": [
+        "ProductionDate",
+        "LineId",
+        "ShiftNumber"
+      ],
+      "fields": [
+        [
+          "ProductionDate",
+          "date"
+        ],
+        [
+          "LineId",
+          "string"
+        ],
+        [
+          "ShiftNumber",
+          "int"
+        ],
+        [
+          "PlantId",
+          "string"
+        ],
+        [
+          "ProductCode",
+          "string"
+        ],
+        [
+          "PlannedUnits",
+          "int"
+        ],
+        [
+          "ProducedUnits",
+          "int"
+        ],
+        [
+          "RejectedUnits",
+          "int"
+        ]
+      ],
+      "sha256": "eb42061a5dcd084a8fed00faac7140bdae3cbac3e9eff4fe82538706e05996f3"
+    },
+    "DimProductionDate": {
+      "rows": 56,
+      "keys": [
+        "ProductionDate"
+      ],
+      "fields": [
+        [
+          "ProductionDate",
+          "date"
+        ],
+        [
+          "WeekStart",
+          "date"
+        ],
+        [
+          "CalendarYear",
+          "int"
+        ],
+        [
+          "MonthNumber",
+          "int"
+        ],
+        [
+          "DayOfWeek",
+          "int"
+        ]
+      ],
+      "sha256": "da746b1eb2643fe396b657755c0dc5974ac1389935751febdaac4d9faaf2c52f"
+    },
+    "DimProductionLine": {
+      "rows": 9,
+      "keys": [
+        "LineId"
+      ],
+      "fields": [
+        [
+          "LineId",
+          "string"
+        ],
+        [
+          "PlantId",
+          "string"
+        ],
+        [
+          "LineNumber",
+          "int"
+        ]
+      ],
+      "sha256": "17cb8be44badf51a3230173e4be03f72ae46cea0551a401f95cb0629b4c9e85b"
+    },
+    "DimProductionShift": {
+      "rows": 3,
+      "keys": [
+        "ShiftNumber"
+      ],
+      "fields": [
+        [
+          "ShiftNumber",
+          "int"
+        ],
+        [
+          "ShiftLabel",
+          "string"
+        ]
+      ],
+      "sha256": "03347d9fa5da4d9cc7af2a0dfdb0a79464bdb4d58769576e8f742cddadfbc4cc"
+    },
+    "DimProductionProduct": {
+      "rows": 10,
+      "keys": [
+        "ProductCode"
+      ],
+      "fields": [
+        [
+          "ProductCode",
+          "string"
+        ],
+        [
+          "ProductName",
+          "string"
+        ]
+      ],
+      "sha256": "adf206edf8d9b8d7023bdbf0038295f28d1edba11a8d84cbde65ab34ca4583b2"
+    }
+  }
+}

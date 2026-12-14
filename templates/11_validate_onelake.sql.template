@@ -1,0 +1,59 @@
+USE WAREHOUSE CROSSLAB_REFINERY_G01_WH;
+SELECT 'DemoShiftPerformance' AS table_name, COUNT(*) AS rows_read, 1512 AS expected_rows,
+  COUNT(CASE WHEN ProductionDate IS NULL OR LineId IS NULL OR ShiftNumber IS NULL OR PlantId IS NULL OR ProductCode IS NULL OR PlannedUnits IS NULL OR ProducedUnits IS NULL OR RejectedUnits IS NULL THEN 1 END) AS null_rows,
+  COUNT(*) - (SELECT COUNT(*) FROM (SELECT ProductionDate, LineId, ShiftNumber FROM CROSSLAB_REFINERY_G01.FABRIC_RO.DemoShiftPerformance GROUP BY ProductionDate, LineId, ShiftNumber) k) AS duplicate_keys
+FROM CROSSLAB_REFINERY_G01.FABRIC_RO.DemoShiftPerformance;
+
+SELECT 'DimProductionDate' AS table_name, COUNT(*) AS rows_read, 56 AS expected_rows,
+  COUNT(CASE WHEN ProductionDate IS NULL OR WeekStart IS NULL OR CalendarYear IS NULL OR MonthNumber IS NULL OR DayOfWeek IS NULL THEN 1 END) AS null_rows,
+  COUNT(*) - (SELECT COUNT(*) FROM (SELECT ProductionDate FROM CROSSLAB_REFINERY_G01.FABRIC_RO.DimProductionDate GROUP BY ProductionDate) k) AS duplicate_keys
+FROM CROSSLAB_REFINERY_G01.FABRIC_RO.DimProductionDate;
+
+SELECT 'DimProductionDate' AS dimension_name, COUNT(*) AS unmatched_fact_rows FROM CROSSLAB_REFINERY_G01.FABRIC_RO.DemoShiftPerformance f LEFT JOIN CROSSLAB_REFINERY_G01.FABRIC_RO.DimProductionDate d ON f.ProductionDate = d.ProductionDate WHERE d.ProductionDate IS NULL;
+
+SELECT 'DimProductionLine' AS table_name, COUNT(*) AS rows_read, 9 AS expected_rows,
+  COUNT(CASE WHEN LineId IS NULL OR PlantId IS NULL OR LineNumber IS NULL THEN 1 END) AS null_rows,
+  COUNT(*) - (SELECT COUNT(*) FROM (SELECT LineId FROM CROSSLAB_REFINERY_G01.FABRIC_RO.DimProductionLine GROUP BY LineId) k) AS duplicate_keys
+FROM CROSSLAB_REFINERY_G01.FABRIC_RO.DimProductionLine;
+
+SELECT 'DimProductionLine' AS dimension_name, COUNT(*) AS unmatched_fact_rows FROM CROSSLAB_REFINERY_G01.FABRIC_RO.DemoShiftPerformance f LEFT JOIN CROSSLAB_REFINERY_G01.FABRIC_RO.DimProductionLine d ON f.LineId = d.LineId WHERE d.LineId IS NULL OR f.PlantId IS DISTINCT FROM d.PlantId;
+
+SELECT 'DimProductionShift' AS table_name, COUNT(*) AS rows_read, 3 AS expected_rows,
+  COUNT(CASE WHEN ShiftNumber IS NULL OR ShiftLabel IS NULL THEN 1 END) AS null_rows,
+  COUNT(*) - (SELECT COUNT(*) FROM (SELECT ShiftNumber FROM CROSSLAB_REFINERY_G01.FABRIC_RO.DimProductionShift GROUP BY ShiftNumber) k) AS duplicate_keys
+FROM CROSSLAB_REFINERY_G01.FABRIC_RO.DimProductionShift;
+
+SELECT 'DimProductionShift' AS dimension_name, COUNT(*) AS unmatched_fact_rows FROM CROSSLAB_REFINERY_G01.FABRIC_RO.DemoShiftPerformance f LEFT JOIN CROSSLAB_REFINERY_G01.FABRIC_RO.DimProductionShift d ON f.ShiftNumber = d.ShiftNumber WHERE d.ShiftNumber IS NULL;
+
+SELECT 'DimProductionProduct' AS table_name, COUNT(*) AS rows_read, 10 AS expected_rows,
+  COUNT(CASE WHEN ProductCode IS NULL OR ProductName IS NULL THEN 1 END) AS null_rows,
+  COUNT(*) - (SELECT COUNT(*) FROM (SELECT ProductCode FROM CROSSLAB_REFINERY_G01.FABRIC_RO.DimProductionProduct GROUP BY ProductCode) k) AS duplicate_keys
+FROM CROSSLAB_REFINERY_G01.FABRIC_RO.DimProductionProduct;
+
+SELECT 'DimProductionProduct' AS dimension_name, COUNT(*) AS unmatched_fact_rows FROM CROSSLAB_REFINERY_G01.FABRIC_RO.DemoShiftPerformance f LEFT JOIN CROSSLAB_REFINERY_G01.FABRIC_RO.DimProductionProduct d ON f.ProductCode = d.ProductCode WHERE d.ProductCode IS NULL;
+
+-- Expected: {"line": "P02-L03", "planned": 14103, "good": 10259, "shortfall": 3844, "output_gap": 3259, "rejected": 585}
+SELECT LineId AS line, SUM(PlannedUnits) AS planned,
+       SUM(ProducedUnits - RejectedUnits) AS good,
+       SUM(PlannedUnits - ProducedUnits + RejectedUnits) AS shortfall,
+       SUM(PlannedUnits - ProducedUnits) AS output_gap, SUM(RejectedUnits) AS rejected
+FROM CROSSLAB_REFINERY_G01.FABRIC_RO.DemoShiftPerformance WHERE ProductionDate >= DATE '2026-11-23' AND ProductionDate < DATE '2026-11-30'
+GROUP BY LineId HAVING SUM(PlannedUnits - ProducedUnits + RejectedUnits) > 0
+ORDER BY shortfall DESC, LineId LIMIT 1;
+
+-- Frozen baseline only: both differences must be zero.
+SELECT 'DemoShiftPerformance' AS table_name,
+  (SELECT COUNT(*) FROM (SELECT ProductionDate, LineId, ShiftNumber, PlantId, ProductCode, PlannedUnits, ProducedUnits, RejectedUnits FROM CROSSLAB_REFINERY_G01.KIT.DemoShiftPerformance MINUS SELECT ProductionDate, LineId, ShiftNumber, PlantId, ProductCode, PlannedUnits, ProducedUnits, RejectedUnits FROM CROSSLAB_REFINERY_G01.FABRIC_RO.DemoShiftPerformance)) AS native_only,
+  (SELECT COUNT(*) FROM (SELECT ProductionDate, LineId, ShiftNumber, PlantId, ProductCode, PlannedUnits, ProducedUnits, RejectedUnits FROM CROSSLAB_REFINERY_G01.FABRIC_RO.DemoShiftPerformance MINUS SELECT ProductionDate, LineId, ShiftNumber, PlantId, ProductCode, PlannedUnits, ProducedUnits, RejectedUnits FROM CROSSLAB_REFINERY_G01.KIT.DemoShiftPerformance)) AS fabric_only;
+SELECT 'DimProductionDate' AS table_name,
+  (SELECT COUNT(*) FROM (SELECT ProductionDate, WeekStart, CalendarYear, MonthNumber, DayOfWeek FROM CROSSLAB_REFINERY_G01.KIT.DimProductionDate MINUS SELECT ProductionDate, WeekStart, CalendarYear, MonthNumber, DayOfWeek FROM CROSSLAB_REFINERY_G01.FABRIC_RO.DimProductionDate)) AS native_only,
+  (SELECT COUNT(*) FROM (SELECT ProductionDate, WeekStart, CalendarYear, MonthNumber, DayOfWeek FROM CROSSLAB_REFINERY_G01.FABRIC_RO.DimProductionDate MINUS SELECT ProductionDate, WeekStart, CalendarYear, MonthNumber, DayOfWeek FROM CROSSLAB_REFINERY_G01.KIT.DimProductionDate)) AS fabric_only;
+SELECT 'DimProductionLine' AS table_name,
+  (SELECT COUNT(*) FROM (SELECT LineId, PlantId, LineNumber FROM CROSSLAB_REFINERY_G01.KIT.DimProductionLine MINUS SELECT LineId, PlantId, LineNumber FROM CROSSLAB_REFINERY_G01.FABRIC_RO.DimProductionLine)) AS native_only,
+  (SELECT COUNT(*) FROM (SELECT LineId, PlantId, LineNumber FROM CROSSLAB_REFINERY_G01.FABRIC_RO.DimProductionLine MINUS SELECT LineId, PlantId, LineNumber FROM CROSSLAB_REFINERY_G01.KIT.DimProductionLine)) AS fabric_only;
+SELECT 'DimProductionShift' AS table_name,
+  (SELECT COUNT(*) FROM (SELECT ShiftNumber, ShiftLabel FROM CROSSLAB_REFINERY_G01.KIT.DimProductionShift MINUS SELECT ShiftNumber, ShiftLabel FROM CROSSLAB_REFINERY_G01.FABRIC_RO.DimProductionShift)) AS native_only,
+  (SELECT COUNT(*) FROM (SELECT ShiftNumber, ShiftLabel FROM CROSSLAB_REFINERY_G01.FABRIC_RO.DimProductionShift MINUS SELECT ShiftNumber, ShiftLabel FROM CROSSLAB_REFINERY_G01.KIT.DimProductionShift)) AS fabric_only;
+SELECT 'DimProductionProduct' AS table_name,
+  (SELECT COUNT(*) FROM (SELECT ProductCode, ProductName FROM CROSSLAB_REFINERY_G01.KIT.DimProductionProduct MINUS SELECT ProductCode, ProductName FROM CROSSLAB_REFINERY_G01.FABRIC_RO.DimProductionProduct)) AS native_only,
+  (SELECT COUNT(*) FROM (SELECT ProductCode, ProductName FROM CROSSLAB_REFINERY_G01.FABRIC_RO.DimProductionProduct MINUS SELECT ProductCode, ProductName FROM CROSSLAB_REFINERY_G01.KIT.DimProductionProduct)) AS fabric_only;

@@ -1,0 +1,6 @@
+-- Confirm source column casing from DESCRIBE before running.
+CREATE VIEW CROSSLAB_REFINERY_G01.FABRIC_RO.DemoShiftPerformance AS SELECT "ProductionDate" AS ProductionDate, "LineId" AS LineId, "ShiftNumber" AS ShiftNumber, "PlantId" AS PlantId, "ProductCode" AS ProductCode, "PlannedUnits" AS PlannedUnits, "ProducedUnits" AS ProducedUnits, "RejectedUnits" AS RejectedUnits FROM CROSSLAB_REFINERY_G01.FABRIC_RO.ICE_DemoShiftPerformance;
+CREATE VIEW CROSSLAB_REFINERY_G01.FABRIC_RO.DimProductionDate AS SELECT "ProductionDate" AS ProductionDate, "WeekStart" AS WeekStart, "CalendarYear" AS CalendarYear, "MonthNumber" AS MonthNumber, "DayOfWeek" AS DayOfWeek FROM CROSSLAB_REFINERY_G01.FABRIC_RO.ICE_DimProductionDate;
+CREATE VIEW CROSSLAB_REFINERY_G01.FABRIC_RO.DimProductionLine AS SELECT "LineId" AS LineId, "PlantId" AS PlantId, "LineNumber" AS LineNumber FROM CROSSLAB_REFINERY_G01.FABRIC_RO.ICE_DimProductionLine;
+CREATE VIEW CROSSLAB_REFINERY_G01.FABRIC_RO.DimProductionShift AS SELECT "ShiftNumber" AS ShiftNumber, "ShiftLabel" AS ShiftLabel FROM CROSSLAB_REFINERY_G01.FABRIC_RO.ICE_DimProductionShift;
+CREATE VIEW CROSSLAB_REFINERY_G01.FABRIC_RO.DimProductionProduct AS SELECT "ProductCode" AS ProductCode, "ProductName" AS ProductName FROM CROSSLAB_REFINERY_G01.FABRIC_RO.ICE_DimProductionProduct;

@@ -1,0 +1,7 @@
+{
+  "DemoShiftPerformance": "operations/DemoShiftPerformance/metadata/<OBSERVED>.metadata.json",
+  "DimProductionDate": "operations/DimProductionDate/metadata/<OBSERVED>.metadata.json",
+  "DimProductionLine": "operations/DimProductionLine/metadata/<OBSERVED>.metadata.json",
+  "DimProductionShift": "operations/DimProductionShift/metadata/<OBSERVED>.metadata.json",
+  "DimProductionProduct": "operations/DimProductionProduct/metadata/<OBSERVED>.metadata.json"
+}

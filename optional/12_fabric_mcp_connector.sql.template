@@ -1,0 +1,33 @@
+-- Optional interoperability experiment. NOT part of the native kit or Iceberg lane.
+-- Admin only. Resolve placeholders outside source control. Use an approved confidential Entra app.
+-- Confirm delegated Fabric scopes, callbacks, policy, protocol and retention first.
+CREATE API INTEGRATION CROSSLAB_REFINERY_G01_FABRIC_MCP
+    API_PROVIDER = EXTERNAL_MCP
+    API_ALLOWED_PREFIXES = ('https://api.fabric.microsoft.com/v1/mcp/workspaces/c7fb5dc9-df36-45e4-b955-809aeff196c1/dataagents/75e5f390-a6ff-4dd7-8c08-c7f0bc5cb477/agent')
+    API_USER_AUTHENTICATION = (
+        TYPE = OAUTH2
+        OAUTH_CLIENT_ID = '<APP_CLIENT_ID>'
+        OAUTH_CLIENT_SECRET = '<INJECT_VIA_APPROVED_ADMIN_WORKFLOW>'
+        OAUTH_CLIENT_AUTH_METHOD = CLIENT_SECRET_POST
+        OAUTH_AUTHORIZATION_ENDPOINT = 'https://login.microsoftonline.com/51336baf-4969-42f8-9001-867d642703c5/oauth2/v2.0/authorize'
+        OAUTH_TOKEN_ENDPOINT = 'https://login.microsoftonline.com/51336baf-4969-42f8-9001-867d642703c5/oauth2/v2.0/token'
+        OAUTH_ALLOWED_SCOPES = ('https://api.fabric.microsoft.com/.default', 'offline_access')
+        OAUTH_REFRESH_TOKEN_VALIDITY = 86400
+    )
+    ENABLED = FALSE;
+
+-- Only after separate approval and enablement of the integration:
+CREATE EXTERNAL MCP SERVER CROSSLAB_REFINERY_G01.KIT.FABRIC_AGENT_LINK
+    WITH DISPLAY_NAME = 'CrossLab Refinery Fabric Data Agent'
+    URL = 'https://api.fabric.microsoft.com/v1/mcp/workspaces/c7fb5dc9-df36-45e4-b955-809aeff196c1/dataagents/75e5f390-a6ff-4dd7-8c08-c7f0bc5cb477/agent'
+    API_INTEGRATION = CROSSLAB_REFINERY_G01_FABRIC_MCP;
+
+-- Use a separate test agent. Do not modify NATIVE_CORTEX.
+CREATE AGENT CROSSLAB_REFINERY_G01.KIT.FABRIC_MCP_PILOT FROM SPECIFICATION $$
+instructions:
+    orchestration: "Use the Fabric tool for the workshop question. If it is unavailable, report that rather than guessing."
+    response: "Cite the Fabric source, period and units. Do not claim root cause or bulk data access."
+mcp_servers:
+    - server_spec:
+            name: "CROSSLAB_REFINERY_G01.KIT.FABRIC_AGENT_LINK"
+$$;
